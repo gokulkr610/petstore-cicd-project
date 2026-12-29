@@ -52,7 +52,7 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
-                script {
+                timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true,
                         credentialsId: 'sonar'
                 }
@@ -76,5 +76,13 @@ pipeline {
                         )
                     ]) {
                         ansiblePlaybook(
-                            credentialsId: 'ssh',
-                            disableHostKeyChecking
+                            installation: 'ansible',
+                            inventory: '/etc/ansible/hosts',
+                            playbook: 'docker.yaml'
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
