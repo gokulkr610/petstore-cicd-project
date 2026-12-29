@@ -43,4 +43,63 @@ pipeline {
                     sh '''
                         $SCANNER_HOME/bin/sonar-scanner \
                         -Dsonar.projectName=Petshop \
-                        -Dsonar.java.binaries=target/classes
+                        -Dsonar.java.binaries=target/classes \
+                        -Dsonar.projectKey=Petshop
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate(
+                        abortPipeline: true,
+                        credentialsId: 'sonar'
+                    )
+                }
+            }
+        }
+
+        stage('Build WAR File') {
+            steps {
+                sh 'mvn package -DskipTests'
+
+                sh '''
+                    echo "Verifying WAR file..."
+                    ls -lh target/jpetstore.war
+                '''
+            }
+        }
+
+        stage('Build Docker Image and Deploy') {
+            steps {
+                dir('Ansible') {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'dockerhub',
+                            usernameVariable: 'DOCKERHUB_USERNAME',
+                            passwordVariable: 'DOCKERHUB_TOKEN'
+                        )
+                    ]) {
+                        ansiblePlaybook(
+                            installation: 'ansible',
+                            inventory: '/etc/ansible/hosts',
+                            playbook: 'docker.yaml'
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Petstore CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Petstore CI/CD Pipeline failed. Check Console Output.'
+        }
+    }
+}
