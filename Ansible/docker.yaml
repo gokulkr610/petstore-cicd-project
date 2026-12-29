@@ -2,7 +2,7 @@
 - name: Build and Deploy Petstore
   hosts: local
   connection: local
-  become: true
+  become: false
 
   tasks:
     - name: Log in to Docker Hub
