@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     tools {
-        jdk 'jdk17'
-        maven 'maven3'
+        jdk 'JDK17'
+        maven 'Maven3'
     }
 
     environment {
@@ -77,14 +77,4 @@ pipeline {
                     ]) {
                         ansiblePlaybook(
                             credentialsId: 'ssh',
-                            disableHostKeyChecking: true,
-                            installation: 'ansible',
-                            inventory: '/etc/ansible/hosts',
-                            playbook: 'docker.yaml'
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
+                            disableHostKeyChecking
